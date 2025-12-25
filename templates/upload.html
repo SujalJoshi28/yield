@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentiment Analysis Tool</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <div class="upload-box" id="uploadBox">
+            <h1>Sentiment Analysis Uploader 📈</h1>
+            <p>Upload a CSV or Excel file with a column named 'text' to analyze its sentiment.</p>
+            
+            <form id="uploadForm" action="/" method="post" enctype="multipart/form-data">
+                <input type="file" name="file" id="fileUpload" accept=".csv, .xls, .xlsx" required>
+                <label for="fileUpload" class="file-label">
+                    <span>📂 Choose a file...</span>
+                </label>
+                <span id="fileName" class="file-name">No file selected</span>
+                
+                <button type="submit" class="submit-btn">Analyze Now</button>
+            </form>
+        </div>
+
+        <div class="loading-spinner" id="loadingSpinner" style="display: none;">
+            <div class="spinner"></div>
+            <p>Analyzing sentiments... This might take a moment. ⏳</p>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

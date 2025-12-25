@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCA21 Analytics Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        .loading-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.8);
+            display: none; justify-content: center; align-items: center;
+            z-index: 9999; flex-direction: column; gap: 1rem;
+        }
+        .loading-spinner {
+            border: 8px solid #f3f3f3; border-top: 8px solid #0d6efd;
+            border-radius: 50%; width: 60px; height: 60px; animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <div id="loading-overlay" class="loading-overlay">
+        <div class="loading-spinner"></div>
+        <p><strong>Processing...</strong> This may take a moment.</p>
+    </div>
+
+    <div class="dashboard-container">
+        <header class="main-header"></header>
+
+        <main class="main-content">
+            {% if results_ready %}
+            <section class="platform-header">
+                <h2>Analysis Results</h2>
+                <p>AI-powered analysis of stakeholder comments from your uploaded file.</p>
+            </section>
+            <section class="cards-grid metric-cards">
+                <div class="card metric-card"><p class="card-title">Total Comments Analyzed</p><div class="metric-body"><i class="fa-solid fa-message metric-icon"></i><span class="metric-value">{{ total_comments }}</span></div></div>
+                <div class="card metric-card positive-card"><p class="card-title">Positive Sentiment</p><div class="metric-body"><i class="fa-solid fa-thumbs-up metric-icon"></i><span class="metric-value">{{ positive_percentage }}%</span></div></div>
+                <div class="card metric-card negative-card"><p class="card-title">Negative Sentiment</p><div class="metric-body"><i class="fa-solid fa-thumbs-down metric-icon"></i><span class="metric-value">{{ negative_percentage }}%</span></div></div>
+                <div class="card metric-card"><p class="card-title">Processing Status</p><div class="metric-body"><i class="fa-solid fa-check metric-icon"></i><span class="metric-value">Complete</span></div></div>
+            </section>
+            <section class="main-dashboard-grid" style="grid-template-columns: 1fr;">
+                <div class="card chart-card"><h3>Sentiment Distribution</h3><div class="pie-chart-container"><canvas id="sentimentChart"></canvas></div></div>
+            </section>
+            {% else %}
+            <div class="upload-container card">
+                <h2>Upload File for Analysis</h2>
+                <p>Upload a CSV or Excel file containing a 'CommentText' column.</p>
+                {% if error %}<div class="error-message">{{ error }}</div>{% endif %}
+                <form id="upload-form" action="{{ url_for('dashboard') }}" method="POST" enctype="multipart/form-data" class="upload-form">
+                    <input type="file" name="file" accept=".csv,.xlsx" required>
+                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-upload"></i> Upload & Analyze</button>
+                </form>
+            </div>
+            {% endif %}
+        </main>
+    </div>
+
+    {% if results_ready and chart_data %}
+    <script>
+        const chartData = JSON.parse('{{ chart_data | tojson | safe }}');
+    </script>
+    {% endif %}
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script>
+        const uploadForm = document.getElementById('upload-form');
+        const loadingOverlay = document.getElementById('loading-overlay');
+        if (uploadForm) {
+            uploadForm.addEventListener('submit', function() {
+                loadingOverlay.style.display = 'flex';
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="dashboard-container">
+        <header class="main-header"></header>
+        <main class="main-content">
+            <section class="page-header-actions">
+                <div class="page-title">
+                    <h2>Comments Analysis</h2>
+                    <p>Review and analyze stakeholder feedback</p>
+                </div>
+            </section>
+            <div class="card comments-container">
+                <div class="filter-bar">
+                    <div class="filter-left">
+                        <h3>Displaying {{ total_comments or 0 }} Comments</h3>
+                    </div>
+                </div>
+                <div class="comments-list">
+                    <div class="comment-item comment-header">
+                        <div class="comment-col-main">Comment</div>
+                        <div class="comment-col">Sentiment</div>
+                    </div>
+                    {% if comments_data %}
+                        {% for item in comments_data %}
+                        <div class="comment-item">
+                            <div class="comment-col-main">
+                                <p>{{ item.comment[:200] }}...</p> </div>
+                            <div class="comment-col">
+                                <span class="sentiment-badge {{ 'sentiment-positive' if item.sentiment == 'POSITIVE' else 'sentiment-negative' }}">
+                                    {{ item.sentiment }}
+                                </span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p style="padding: 2rem;">No data to display. Please upload a file on the dashboard.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

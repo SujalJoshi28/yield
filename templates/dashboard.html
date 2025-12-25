@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis Results</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container dashboard">
+        <h1>Analysis Results 📊</h1>
+        <p>Here is the sentiment breakdown and key insights from your data.</p>
+        
+        <div class="insights-grid">
+            <div class="insight-card">
+                <h3>Positive Feedback Summary</h3>
+                <p class="summary-text">{{ positive_summary }}</p>
+            </div>
+            <div class="insight-card">
+                <h3>Negative Feedback Summary</h3>
+                <p class="summary-text">{{ negative_summary }}</p>
+            </div>
+            <div class="insight-card full-width">
+                <h3>Top Keywords</h3>
+                <div class="keywords-container">
+                    {% for keyword, count in keywords %}
+                        <span class="keyword-tag">{{ keyword }}</span>
+                    {% else %}
+                        <p>No keywords found.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        <h2>Full Data Breakdown</h2>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        {% for key in results[0].keys() %}
+                            <th>{{ key|title }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in results %}
+                    <tr>
+                        {% for key, value in row.items() %}
+                            <td>
+                                {% if key == 'sentiment' %}
+                                    <span class="sentiment-badge {{ 'sentiment-positive' if value == 'POSITIVE' else 'sentiment-negative' }}">
+                                        {{ value }}
+                                    </span>
+                                {% else %}
+                                    {{ value }}
+                                {% endif %}
+                            </td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <a href="/" class="submit-btn back-btn">Upload Another File</a>
+    </div>
+</body>
+</html>
